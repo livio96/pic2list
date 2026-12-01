@@ -36,7 +36,7 @@ const OPENAI_API_KEY = process.env.OPENAI_API_KEY || '';
 const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-5.2';
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || '';
 const CLAUDE_MODEL = process.env.CLAUDE_MODEL || 'anthropic/claude-opus-4-6';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'google/gemini-2.5-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'google/gemini-3.8-flash';
 
 // ── Session middleware ──
 app.use(session({

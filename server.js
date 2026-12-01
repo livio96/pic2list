@@ -35,7 +35,7 @@ const GOOGLE_VISION_API_KEY = process.env.GOOGLE_VISION_API_KEY || '';
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY || '';
 const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-5.2';
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || '';
-const CLAUDE_MODEL = process.env.CLAUDE_MODEL || 'anthropic/claude-opus-4-6';
+const CLAUDE_MODEL = process.env.CLAUDE_MODEL || 'anthropic/claude-opus-4.8';
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'google/gemini-3.8-flash';
 
 // ── Session middleware ──

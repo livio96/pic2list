@@ -701,6 +701,9 @@ async function callGemini(content, maxTokens = 1000) {
       messages: [{ role: 'user', content }],
       max_tokens: maxTokens,
       temperature: 0.1,
+      // Force the model to emit a single valid JSON object (prevents missing/trailing
+      // commas and prose). All callers expect a top-level object.
+      response_format: { type: 'json_object' },
     }),
   });
   const data = await resp.json();

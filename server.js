@@ -705,9 +705,35 @@ async function callGemini(content, maxTokens = 1000) {
   });
   const data = await resp.json();
   if (!resp.ok) throw new Error(data.error?.message || `Gemini API error ${resp.status}`);
-  let raw = data.choices?.[0]?.message?.content?.trim() || '[]';
-  raw = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
-  return JSON.parse(raw);
+  const raw = data.choices?.[0]?.message?.content?.trim() || '[]';
+  return parseModelJson(raw);
+}
+
+// Tolerant JSON parse for LLM output: strips markdown fences, prose around the
+// JSON, and trailing commas. Returns whatever JSON the model emitted (array or object).
+function parseModelJson(raw) {
+  let s = raw.trim();
+  // Strip markdown code fences
+  s = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+  // Extract the outermost JSON value, ignoring any prose before/after it
+  const firstObj = s.indexOf('{');
+  const firstArr = s.indexOf('[');
+  let start = -1, closeCh = '';
+  if (firstArr !== -1 && (firstObj === -1 || firstArr < firstObj)) { start = firstArr; closeCh = ']'; }
+  else if (firstObj !== -1) { start = firstObj; closeCh = '}'; }
+  if (start !== -1) {
+    const end = s.lastIndexOf(closeCh);
+    if (end > start) s = s.slice(start, end + 1);
+  }
+  // Remove trailing commas before } or ]
+  s = s.replace(/,\s*([}\]])/g, '$1');
+  try {
+    return JSON.parse(s);
+  } catch (err) {
+    console.error('[parseModelJson] Failed to parse model output:', err.message);
+    console.error('[parseModelJson] Raw output was:', raw.slice(0, 1000));
+    throw new Error('Model returned invalid JSON: ' + err.message);
+  }
 }
 
 // Helper: run async tasks with concurrency limit
